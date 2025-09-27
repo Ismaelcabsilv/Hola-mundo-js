@@ -1,0 +1,31 @@
+
+name: Alerta a ntfy.sh
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run hello
+        run: node hello.js
+
+      - name: Send ntfy notification
+        env:
+          REPO: ${{ github.repository }}
+          ACTOR: ${{ github.actor }}
+          SHA: ${{ github.sha }}
+          RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TOPIC_URL: https://ntfy.sh/devops-itla
+        run: |
+          curl -s -H "Title: CI $REPO" -H "Priority: high" -H "Tags: rocket,white_check_mark" -d "CI OK: push a main en $REPO por $ACTOR (commit $SHA) $RUN_URL" "$TOPIC_URL"
